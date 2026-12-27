@@ -29,7 +29,7 @@ public class AuthenticationFilter implements Filter {
     private final AuthService authService;
     private final UserRepository userRepository;
 
-    private static final String ALLOWED_ORIGIN = "http://localhost:5174";
+    private static final String ALLOWED_ORIGIN = "https://sales-savvy-lac.vercel.app";
 
     private static final String[] UNAUTHENTICATED_PATHS = {
         "/api/users/register",
@@ -62,15 +62,17 @@ public class AuthenticationFilter implements Filter {
         String requestURI = httpRequest.getRequestURI();
         logger.info("Request URI: {}", requestURI);
 
-        // Allow unauthenticated paths
-        if (Arrays.asList(UNAUTHENTICATED_PATHS).contains(requestURI)) {
-            chain.doFilter(request, response);
+        // Set CORS headers for all requests
+        setCORSHeaders(httpResponse);
+
+        // Handle preflight requests first
+        if (httpRequest.getMethod().equalsIgnoreCase("OPTIONS")) {
             return;
         }
 
-        // Handle preflight (OPTIONS) requests
-        if (httpRequest.getMethod().equalsIgnoreCase("OPTIONS")) {
-            setCORSHeaders(httpResponse);
+        // Allow unauthenticated paths
+        if (Arrays.asList(UNAUTHENTICATED_PATHS).contains(requestURI)) {
+            chain.doFilter(request, response);
             return;
         }
 
