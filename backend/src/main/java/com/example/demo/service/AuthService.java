@@ -55,22 +55,14 @@ public class AuthService {
         return user;
     }
 
-    public String generateToken(User user) {
-        String token;
-        LocalDateTime now = LocalDateTime.now();
-        JWTToken existingToken = jwtTokenRepository.findByUserId(user.getUserId());
+public String generateToken(User user) {
+    jwtTokenRepository.deleteByUserId(user.getUserId());
 
-        if (existingToken != null && now.isBefore(existingToken.getExpiresAt())) {
-            token = existingToken.getToken();
-        } else {
-            token = generateNewToken(user);
-            if (existingToken != null) {
-                jwtTokenRepository.delete(existingToken);
-            }
-            saveToken(user, token);
-        }
-        return token;
-    }
+    String token = generateNewToken(user);
+    saveToken(user, token);
+
+    return token;
+}
 
     private String generateNewToken(User user) {
         return Jwts.builder()
